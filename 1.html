@@ -1,0 +1,1871 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jutt Mall | Premium Shopping Experience & Admin Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Plus Jakarta Sans", "sans-serif"],
+              serif: ["Playfair Display", "serif"],
+            },
+            colors: {
+              mall: {
+                emerald: "#0B4A3A" /* Deep Forest Emerald */,
+                emeraldLight: "#12614E",
+                gold: "#C5A059" /* Champagne Luxury Gold */,
+                goldDim: "rgba(197, 160, 89, 0.08)",
+                charcoal: "#1A2421" /* Off-black accents */,
+                lightBg: "#F5F7F6" /* Cream background */,
+                grayBorder: "rgba(11, 74, 58, 0.08)",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background-color: #f5f7f6;
+        color: #1a2421;
+      }
+      .drawer-transition {
+        transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased text-mall-charcoal">
+    <!-- Top Announcement Bar -->
+    <div
+      id="top-bar"
+      class="bg-mall-emerald text-white text-[11px] font-semibold tracking-widest uppercase py-2 text-center border-b border-white/10 relative z-50"
+    >
+      Free Express Shipping on Orders Above Rs. 10,000 | Use Code
+      <span class="text-mall-gold">JUTT50</span>
+    </div>
+
+    <!-- Navigation Header -->
+    <header
+      class="sticky top-0 bg-white/95 backdrop-blur-md border-b border-mall-grayBorder z-40 transition-all duration-300"
+    >
+      <div
+        class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between"
+      >
+        <!-- Brand Logo -->
+        <a
+          href="#"
+          onclick="switchView('shop')"
+          class="flex items-center space-x-2 font-serif font-bold text-2xl tracking-wide text-mall-emerald"
+        >
+          <span class="italic text-mall-gold font-light">Jutt</span>
+          <span
+            class="font-sans font-extrabold text-lg tracking-widest text-mall-emerald ml-1 border-l-2 border-mall-gold pl-2"
+            >MALL</span
+          >
+        </a>
+
+        <!-- Search Bar (Shop View Only) -->
+        <div
+          id="nav-search-bar"
+          class="hidden md:flex items-center relative w-1/3 max-w-md"
+        >
+          <input
+            type="text"
+            id="global-search"
+            oninput="filterCatalog()"
+            placeholder="Search fashion, home decor, technology..."
+            class="w-full h-11 px-5 pl-11 text-xs bg-mall-lightBg/80 border border-mall-grayBorder rounded-full focus:outline-none focus:border-mall-gold transition-colors font-medium"
+          />
+          <i
+            class="fa-solid fa-magnifying-glass absolute left-4 text-xs opacity-60"
+          ></i>
+        </div>
+
+        <!-- Utility Action Bar -->
+        <div class="flex items-center space-x-6">
+          <!-- Toggle View Button (Shop vs Admin) -->
+          <button
+            id="view-toggle-btn"
+            onclick="toggleAdminView()"
+            class="text-[11px] font-bold uppercase tracking-wider text-white bg-mall-gold px-4 py-2 hover:bg-mall-emerald hover:text-white transition-all duration-300 rounded-sm"
+          >
+            <i class="fa-solid fa-sliders mr-1.5"></i> Admin Portal
+          </button>
+
+          <!-- User Sign In -->
+          <div id="auth-nav-container" class="flex items-center">
+            <button
+              onclick="toggleAuthModal('login')"
+              class="text-xs font-semibold uppercase tracking-widest text-mall-emerald hover:text-mall-gold transition-colors"
+            >
+              Sign In
+            </button>
+          </div>
+
+          <!-- Shopping Cart Icon with Badge -->
+          <button
+            id="nav-cart-btn"
+            onclick="toggleCartDrawer(true)"
+            class="relative p-2 text-mall-emerald hover:text-mall-gold transition-colors"
+          >
+            <i class="fa-solid fa-bag-shopping text-xl"></i>
+            <span
+              id="cart-badge"
+              class="absolute top-0 right-0 bg-mall-gold text-white text-[9px] font-bold w-4.5 h-4.5 rounded-full flex items-center justify-center scale-0 transition-transform duration-300"
+              >0</span
+            >
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile search panel (Shop View Only) -->
+      <div
+        id="mobile-search-bar"
+        class="md:hidden border-t border-mall-grayBorder px-6 py-3 bg-white"
+      >
+        <div class="relative w-full">
+          <input
+            type="text"
+            id="mobile-search"
+            oninput="filterCatalog()"
+            placeholder="Search Jutt Mall..."
+            class="w-full h-10 px-4 pl-10 text-xs bg-mall-lightBg border border-mall-grayBorder rounded-full focus:outline-none focus:border-mall-gold"
+          />
+          <i
+            class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-xs opacity-50"
+          ></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area Wrapper -->
+    <main class="relative z-10 pb-20">
+      <!-- SHOP VIEW CONTAINER -->
+      <div id="shop-view" class="space-y-12">
+        <!-- Hero Promotional Banner -->
+        <section class="max-w-7xl mx-auto px-6 pt-8">
+          <div
+            class="relative rounded-2xl overflow-hidden h-[260px] md:h-[400px] bg-mall-emerald flex items-center"
+          >
+            <div
+              class="absolute inset-0 bg-gradient-to-r from-mall-charcoal via-mall-emerald/70 to-transparent z-10"
+            ></div>
+            <img
+              src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80"
+              alt="Inaugural Premium Collection"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+
+            <div
+              class="relative z-20 px-8 md:px-16 space-y-4 max-w-xl text-white"
+            >
+              <span
+                class="text-[10px] font-mono tracking-widest text-mall-gold uppercase font-bold bg-white/10 px-3 py-1.5 border border-mall-gold/30 rounded"
+                >Bespoke Launch Collection</span
+              >
+              <h1
+                class="font-serif font-normal text-3xl md:text-5xl leading-[1.1]"
+              >
+                Luxury Lifestyle
+              </h1>
+              <p
+                class="text-xs md:text-sm font-light text-slate-300 leading-relaxed"
+              >
+                Experience a handpicked curation of cultural fashion garments,
+                high-end electronics, and refined accessories, standardizing
+                elegant living templates.
+              </p>
+              <a
+                href="#catalog-section"
+                class="inline-flex h-10 items-center justify-center px-6 text-xs font-semibold tracking-wider uppercase bg-mall-gold hover:bg-white hover:text-mall-emerald text-mall-charcoal rounded-sm transition-all duration-300 shadow-md"
+              >
+                Browse Collection
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Store Catalog Category Grid Filters -->
+        <section id="catalog-section" class="max-w-7xl mx-auto px-6 pt-8">
+          <div
+            class="flex flex-col md:flex-row md:items-end justify-between border-b border-mall-grayBorder pb-6 mb-12 gap-4"
+          >
+            <div class="space-y-2">
+              <span
+                class="text-xs font-semibold text-mall-gold uppercase tracking-widest font-mono font-bold"
+                >The Marketplace</span
+              >
+              <h2 class="text-3xl font-serif text-mall-emerald">
+                Our Store Catalog
+              </h2>
+            </div>
+
+            <!-- Horizontal Category Tab Filters -->
+            <div
+              class="flex flex-wrap gap-2 text-[10px] font-bold tracking-wider uppercase"
+            >
+              <button
+                onclick="filterCategory('all')"
+                id="cat-all"
+                class="category-btn px-4 py-2.5 rounded-sm border border-transparent bg-mall-emerald text-white transition-colors"
+              >
+                All
+              </button>
+              <button
+                onclick="filterCategory('fashion')"
+                id="cat-fashion"
+                class="category-btn px-4 py-2.5 rounded-sm border border-mall-grayBorder text-mall-emerald hover:border-mall-emerald transition-colors"
+              >
+                Fashion
+              </button>
+              <button
+                onclick="filterCategory('tech')"
+                id="cat-tech"
+                class="category-btn px-4 py-2.5 rounded-sm border border-mall-grayBorder text-mall-emerald hover:border-mall-emerald transition-colors"
+              >
+                Technology
+              </button>
+              <button
+                onclick="filterCategory('accessories')"
+                id="cat-accessories"
+                class="category-btn px-4 py-2.5 rounded-sm border border-mall-grayBorder text-mall-emerald hover:border-mall-emerald transition-colors"
+              >
+                Accessories
+              </button>
+              <button
+                onclick="filterCategory('homedecor')"
+                id="cat-homedecor"
+                class="category-btn px-4 py-2.5 rounded-sm border border-mall-grayBorder text-mall-emerald hover:border-mall-emerald transition-colors"
+              >
+                Home Decor
+              </button>
+            </div>
+          </div>
+
+          <!-- Product Grid -->
+          <div
+            id="product-grid"
+            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"
+          >
+            <!-- Products dynamically inserted by JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- ADMIN PANEL CONTAINER -->
+      <div
+        id="admin-view"
+        class="max-w-7xl mx-auto px-6 pt-8 space-y-12 hidden"
+      >
+        <!-- Header Title -->
+        <div class="border-b border-mall-grayBorder pb-6">
+          <span
+            class="text-xs font-semibold text-mall-gold uppercase tracking-widest font-mono"
+            >Control Station</span
+          >
+          <h2 class="text-3xl font-serif text-mall-emerald">
+            Administrative Portal
+          </h2>
+        </div>
+
+        <!-- Stats Overview Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div
+            class="bg-white border border-mall-grayBorder p-6 rounded-md flex items-center justify-between shadow-sm"
+          >
+            <div class="space-y-1">
+              <span
+                class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block"
+                >Total Store Sales</span
+              >
+              <h4
+                id="admin-total-sales"
+                class="text-2xl font-bold font-mono text-mall-emerald"
+              >
+                Rs. 0
+              </h4>
+            </div>
+            <div
+              class="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center text-green-600 border border-green-100"
+            >
+              <i class="fa-solid fa-coins text-lg"></i>
+            </div>
+          </div>
+          <div
+            class="bg-white border border-mall-grayBorder p-6 rounded-md flex items-center justify-between shadow-sm"
+          >
+            <div class="space-y-1">
+              <span
+                class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block"
+                >Total Customer Orders</span
+              >
+              <h4
+                id="admin-total-orders"
+                class="text-2xl font-bold font-mono text-mall-emerald"
+              >
+                0
+              </h4>
+            </div>
+            <div
+              class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 border border-blue-100"
+            >
+              <i class="fa-solid fa-truck text-lg"></i>
+            </div>
+          </div>
+          <div
+            class="bg-white border border-mall-grayBorder p-6 rounded-md flex items-center justify-between shadow-sm"
+          >
+            <div class="space-y-1">
+              <span
+                class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block"
+                >Active Inventory Catalog</span
+              >
+              <h4
+                id="admin-total-inventory"
+                class="text-2xl font-bold font-mono text-mall-emerald"
+              >
+                12 Items
+              </h4>
+            </div>
+            <div
+              class="w-12 h-12 bg-amber-50 rounded-full flex items-center justify-center text-amber-600 border border-amber-100"
+            >
+              <i class="fa-solid fa-cubes text-lg"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <!-- Inventory / Product Manager Table -->
+          <div
+            class="lg:col-span-8 bg-white border border-mall-grayBorder rounded-md p-6 space-y-6 shadow-sm overflow-hidden"
+          >
+            <h3
+              class="font-serif text-lg font-bold text-mall-emerald border-b border-mall-grayBorder pb-3"
+            >
+              Active Catalog Inventory
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    class="border-b border-mall-grayBorder text-[10px] font-bold uppercase tracking-wider text-slate-400"
+                  >
+                    <th class="py-3">Product Name</th>
+                    <th class="py-3">Category</th>
+                    <th class="py-3">Price</th>
+                    <th class="py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="admin-inventory-table"
+                  class="divide-y divide-mall-grayBorder text-xs"
+                >
+                  <!-- Loaded dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Product Add Portal Form -->
+          <div
+            class="lg:col-span-4 bg-white border border-mall-grayBorder rounded-md p-6 space-y-6 shadow-sm"
+          >
+            <h3
+              class="font-serif text-lg font-bold text-mall-emerald border-b border-mall-grayBorder pb-3"
+            >
+              Add New Inventory
+            </h3>
+            <form
+              id="add-product-form"
+              onsubmit="adminAddProduct(event)"
+              class="space-y-4 text-xs font-semibold text-left"
+            >
+              <div class="space-y-1">
+                <label
+                  class="text-[9px] uppercase font-bold text-mall-slate block"
+                  >Product Title Name</label
+                >
+                <input
+                  type="text"
+                  id="add-title"
+                  class="w-full h-10 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                  required
+                />
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label
+                    class="text-[9px] uppercase font-bold text-mall-slate block"
+                    >Category</label
+                  >
+                  <select
+                    id="add-category"
+                    class="w-full h-10 px-3 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                  >
+                    <option value="fashion">Fashion</option>
+                    <option value="tech">Technology</option>
+                    <option value="accessories">Accessories</option>
+                    <option value="homedecor">Home Decor</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label
+                    class="text-[9px] uppercase font-bold text-mall-slate block"
+                    >Price (PKR)</label
+                  >
+                  <input
+                    type="number"
+                    id="add-price"
+                    class="w-full h-10 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label
+                  class="text-[9px] uppercase font-bold text-mall-slate block"
+                  >Product Image URL</label
+                >
+                <input
+                  type="url"
+                  id="add-image"
+                  placeholder="https://unsplash.com/..."
+                  class="w-full h-10 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                  required
+                />
+              </div>
+              <div class="space-y-1">
+                <label
+                  class="text-[9px] uppercase font-bold text-mall-slate block"
+                  >Product Rating (1-5)</label
+                >
+                <input
+                  type="number"
+                  id="add-rating"
+                  min="1"
+                  max="5"
+                  value="5"
+                  class="w-full h-10 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                  required
+                />
+              </div>
+              <div class="space-y-1">
+                <label
+                  class="text-[9px] uppercase font-bold text-mall-slate block"
+                  >Detailed Description</label
+                >
+                <textarea
+                  id="add-desc"
+                  rows="3"
+                  class="w-full p-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                  required
+                ></textarea>
+              </div>
+              <button
+                type="submit"
+                class="w-full py-3.5 bg-mall-emerald text-white hover:bg-mall-gold transition-colors font-bold text-xs uppercase tracking-widest rounded-sm"
+              >
+                Integrate Product Airframe
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Recent Orders Ledger Table -->
+        <div
+          class="bg-white border border-mall-grayBorder rounded-md p-6 space-y-6 shadow-sm overflow-hidden"
+        >
+          <h3
+            class="font-serif text-lg font-bold text-mall-emerald border-b border-mall-grayBorder pb-3"
+          >
+            Session Order Registry
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="border-b border-mall-grayBorder text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono"
+                >
+                  <th class="py-3">Invoice ID</th>
+                  <th class="py-3">Customer</th>
+                  <th class="py-3">Address Destination</th>
+                  <th class="py-3">Payment Type</th>
+                  <th class="py-3 text-right">Order Amount</th>
+                </tr>
+              </thead>
+              <tbody
+                id="admin-orders-table"
+                class="divide-y divide-mall-grayBorder text-xs font-medium font-mono"
+              >
+                <!-- Populated with JS items on successful checkout -->
+                <tr>
+                  <td colspan="5" class="py-8 text-center text-slate-400">
+                    No session bookings made yet. Completed checkout sequences
+                    will append telemetry.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Shopping Cart Slide-out Drawer Panel -->
+    <div
+      id="cart-drawer-backdrop"
+      class="fixed inset-0 bg-mall-charcoal/40 backdrop-blur-xs z-50 pointer-events-none opacity-0 transition-opacity duration-300 hidden"
+      onclick="toggleCartDrawer(false)"
+    ></div>
+    <div
+      id="cart-drawer"
+      class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white border-l border-mall-grayBorder z-50 shadow-2xl drawer-transition translate-x-full flex flex-col justify-between"
+    >
+      <div
+        class="p-6 border-b border-mall-grayBorder flex items-center justify-between"
+      >
+        <h3 class="font-serif text-lg font-bold text-mall-emerald">
+          Shopping Bag (<span id="cart-count">0</span>)
+        </h3>
+        <button
+          onclick="toggleCartDrawer(false)"
+          class="p-2 text-mall-emerald hover:text-mall-gold transition-colors"
+        >
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="cart-items-list" class="flex-grow overflow-y-auto p-6 space-y-4">
+        <!-- Dynamic elements loaded via JS -->
+      </div>
+      <div
+        class="p-6 border-t border-mall-grayBorder bg-mall-lightBg/50 space-y-4"
+      >
+        <div
+          class="flex justify-between items-center text-xs font-semibold uppercase"
+        >
+          <span class="text-mall-slate">Bag Subtotal:</span>
+          <span id="cart-subtotal" class="text-base text-mall-emerald font-bold"
+            >Rs. 0</span
+          >
+        </div>
+        <p class="text-[10px] text-brand-slate font-light">
+          Taxes and express logistical shipping calculated at secure checkout
+          steps.
+        </p>
+        <button
+          onclick="initiateCheckout()"
+          class="w-full py-4 bg-mall-emerald text-white hover:bg-mall-gold font-bold text-xs uppercase tracking-widest transition-colors rounded-sm shadow-md"
+        >
+          Proceed to Secure Checkout
+        </button>
+      </div>
+    </div>
+
+    <!-- Multi-Step Checkout Overlay Portal -->
+    <div
+      id="checkout-modal"
+      class="fixed inset-0 z-50 bg-mall-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white border border-mall-grayBorder rounded-lg max-w-4xl w-full h-[90vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <div
+          class="p-6 border-b border-mall-grayBorder flex items-center justify-between"
+        >
+          <h3 class="font-serif text-xl font-bold text-mall-emerald">
+            Secure Checkout Portal
+          </h3>
+          <button
+            onclick="toggleCheckoutModal(false)"
+            class="p-2 text-mall-emerald hover:text-mall-gold transition-colors"
+          >
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+        <div class="flex-grow flex flex-col md:flex-row overflow-hidden">
+          <div
+            class="w-full md:w-3/5 overflow-y-auto p-6 space-y-8 border-b md:border-b-0 md:border-r border-mall-grayBorder"
+          >
+            <div
+              class="flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase text-mall-slate"
+            >
+              <span
+                id="step-lbl-1"
+                class="text-mall-gold border-b-2 border-mall-gold pb-1"
+                >1. Shipping Details</span
+              >
+              <span id="step-lbl-2" class="pb-1">2. Payment Protocol</span>
+            </div>
+            <div id="checkout-step-1" class="space-y-4">
+              <h4 class="font-serif text-lg font-bold text-mall-emerald">
+                Delivery Destination Address
+              </h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label class="text-[10px] uppercase font-bold text-mall-slate"
+                    >First Name</label
+                  >
+                  <input
+                    type="text"
+                    id="chk-fname"
+                    class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                    required
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label class="text-[10px] uppercase font-bold text-mall-slate"
+                    >Last Name</label
+                  >
+                  <input
+                    type="text"
+                    id="chk-lname"
+                    class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label class="text-[10px] uppercase font-bold text-mall-slate"
+                  >Shipping Address Line</label
+                >
+                <input
+                  type="text"
+                  id="chk-address"
+                  class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                  required
+                />
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label class="text-[10px] uppercase font-bold text-mall-slate"
+                    >City</label
+                  >
+                  <input
+                    type="text"
+                    id="chk-city"
+                    class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                    required
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label class="text-[10px] uppercase font-bold text-mall-slate"
+                    >Postal Code</label
+                  >
+                  <input
+                    type="text"
+                    id="chk-zip"
+                    class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label class="text-[10px] uppercase font-bold text-mall-slate"
+                  >Contact Mobile Number</label
+                >
+                <input
+                  type="text"
+                  id="chk-phone"
+                  class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+                  placeholder="e.g. 03001234567"
+                  required
+                />
+              </div>
+              <button
+                onclick="goToPaymentStep()"
+                class="w-full py-4 bg-mall-emerald text-white hover:bg-mall-gold transition-colors font-bold text-xs uppercase tracking-widest rounded-sm"
+              >
+                Proceed to Payment Options
+              </button>
+            </div>
+            <div id="checkout-step-2" class="space-y-6 hidden">
+              <h4 class="font-serif text-lg font-bold text-mall-emerald">
+                Secure Payment Method
+              </h4>
+              <div class="space-y-3">
+                <label
+                  class="flex items-center p-4 border border-mall-gold rounded bg-mall-goldDim cursor-pointer space-x-3"
+                >
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value="cod"
+                    checked
+                    class="accent-mall-emerald"
+                  />
+                  <div class="text-left">
+                    <p class="text-xs font-bold text-mall-emerald">
+                      Cash on Delivery (COD)
+                    </p>
+                    <p class="text-[10px] text-mall-slate font-light">
+                      Pay with paper currency directly upon arrival at delivery
+                      doorsteps.
+                    </p>
+                  </div>
+                </label>
+                <label
+                  class="flex items-center p-4 border border-mall-grayBorder rounded bg-mall-lightBg/50 cursor-pointer space-x-3"
+                >
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value="card"
+                    class="accent-mall-emerald"
+                  />
+                  <div class="text-left">
+                    <p class="text-xs font-bold text-mall-emerald">
+                      Credit or Debit Card Gateway
+                    </p>
+                    <p class="text-[10px] text-mall-slate font-light">
+                      Pay securely with Visa, Mastercard, or UnionPay standard
+                      structures.
+                    </p>
+                  </div>
+                </label>
+              </div>
+              <div class="flex gap-4">
+                <button
+                  onclick="backToShippingStep()"
+                  class="w-1/2 py-4 border border-mall-grayBorder text-mall-emerald hover:bg-mall-lightBg transition-colors font-bold text-xs uppercase tracking-widest rounded-sm"
+                >
+                  Back to Address
+                </button>
+                <button
+                  onclick="processFinalCheckout()"
+                  class="w-1/2 py-4 bg-mall-emerald text-white hover:bg-mall-gold transition-colors font-bold text-xs uppercase tracking-widest rounded-sm"
+                >
+                  Complete Order Profile
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="w-full md:w-2/5 bg-mall-lightBg/80 p-6 flex flex-col justify-between overflow-y-auto"
+          >
+            <div class="space-y-4">
+              <h4 class="font-serif text-base font-bold text-mall-emerald">
+                Order Assessment
+              </h4>
+              <div
+                id="checkout-items-list"
+                class="space-y-3 divide-y divide-mall-grayBorder"
+              >
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+            <div
+              class="border-t border-mall-grayBorder pt-6 mt-6 space-y-3 text-xs font-mono"
+            >
+              <div class="flex justify-between">
+                <span class="text-mall-slate">Bag Subtotal:</span>
+                <span id="chk-subtotal-val" class="font-bold">Rs. 0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-mall-slate">Logistical Delivery:</span>
+                <span id="chk-delivery-val" class="font-bold text-green-700"
+                  >Rs. 0</span
+                >
+              </div>
+              <div
+                class="flex justify-between border-t border-mall-grayBorder pt-3 text-sm font-bold font-sans text-mall-emerald"
+              >
+                <span>Grand Total:</span>
+                <span id="chk-total-val">Rs. 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Authentication Modal (Login / Signup) -->
+    <div
+      id="auth-modal"
+      class="fixed inset-0 z-50 bg-mall-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white border border-mall-grayBorder rounded-lg max-w-md w-full p-8 relative shadow-2xl space-y-6"
+      >
+        <button
+          onclick="toggleAuthModal(null)"
+          class="absolute top-4 right-4 text-mall-emerald hover:text-mall-gold transition-colors"
+        >
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div
+          class="flex border-b border-mall-grayBorder text-xs font-semibold tracking-wider uppercase"
+        >
+          <button
+            onclick="switchAuthTab('login')"
+            id="auth-tab-login"
+            class="w-1/2 pb-3 border-b-2 border-mall-gold text-mall-emerald font-bold"
+          >
+            Log In
+          </button>
+          <button
+            onclick="switchAuthTab('signup')"
+            id="auth-tab-signup"
+            class="w-1/2 pb-3 border-b-2 border-transparent text-mall-slate font-bold"
+          >
+            Register
+          </button>
+        </div>
+        <form
+          id="auth-login-form"
+          onsubmit="handleAuthSubmit(event, 'login')"
+          class="space-y-4"
+        >
+          <div class="space-y-1">
+            <label class="text-[10px] uppercase font-bold text-mall-slate block"
+              >Email Address</label
+            >
+            <input
+              type="email"
+              id="login-email"
+              class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+              required
+            />
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] uppercase font-bold text-mall-slate block"
+              >Password Code</label
+            >
+            <input
+              type="password"
+              id="login-pwd"
+              class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-4 bg-mall-emerald text-white hover:bg-mall-gold transition-colors font-bold text-xs uppercase tracking-widest rounded-sm"
+          >
+            Access Portal Account
+          </button>
+        </form>
+        <form
+          id="auth-signup-form"
+          onsubmit="handleAuthSubmit(event, 'signup')"
+          class="space-y-4 hidden"
+        >
+          <div class="space-y-1">
+            <label class="text-[10px] uppercase font-bold text-mall-slate block"
+              >Full Name</label
+            >
+            <input
+              type="text"
+              id="signup-name"
+              class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+              required
+            />
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] uppercase font-bold text-mall-slate block"
+              >Email Address</label
+            >
+            <input
+              type="email"
+              id="signup-email"
+              class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+              required
+            />
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] uppercase font-bold text-mall-slate block"
+              >Assign Password</label
+            >
+            <input
+              type="password"
+              id="signup-pwd"
+              class="w-full h-11 px-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm focus:outline-none focus:border-mall-gold text-xs font-medium"
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-4 bg-mall-emerald text-white hover:bg-mall-gold transition-colors font-bold text-xs uppercase tracking-widest rounded-sm"
+          >
+            Register Customer Profile
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Product Quick View Modal -->
+    <div
+      id="quickview-modal"
+      class="fixed inset-0 z-50 bg-mall-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="absolute inset-0 cursor-pointer"
+        onclick="toggleQuickView(null)"
+      ></div>
+      <div
+        class="bg-white border border-mall-grayBorder rounded-lg max-w-3xl w-full p-6 md:p-8 relative z-10 shadow-2xl"
+      >
+        <button
+          onclick="toggleQuickView(null)"
+          class="absolute top-4 right-4 text-mall-emerald hover:text-mall-gold transition-colors"
+        >
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div
+            class="aspect-square bg-mall-lightBg rounded overflow-hidden border border-mall-grayBorder"
+          >
+            <img
+              id="qv-img"
+              src=""
+              alt="Product view"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="space-y-6 text-left">
+            <div class="space-y-2">
+              <span
+                id="qv-cat"
+                class="text-[10px] font-mono tracking-widest uppercase font-bold text-mall-gold bg-mall-goldDim px-2 py-1 rounded"
+                >Category</span
+              >
+              <h3
+                id="qv-title"
+                class="font-serif text-2xl md:text-3xl text-mall-emerald font-bold leading-tight"
+              >
+                Product Item
+              </h3>
+              <p id="qv-price" class="text-xl font-bold text-mall-emerald">
+                Rs. 0
+              </p>
+            </div>
+            <p
+              id="qv-desc"
+              class="text-xs text-brand-slate font-light leading-relaxed"
+            >
+              Detailed premium description loaded dynamically through central
+              system arrays.
+            </p>
+            <button
+              id="qv-add-btn"
+              class="w-full py-4 bg-mall-emerald text-white hover:bg-mall-gold transition-colors font-bold text-xs uppercase tracking-widest rounded-sm"
+            >
+              Add to Shopping Bag
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Successful Receipt Overlay -->
+    <div
+      id="receipt-modal"
+      class="fixed inset-0 z-50 bg-mall-charcoal/60 backdrop-blur-sm flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white border border-mall-grayBorder rounded-lg p-8 max-w-md w-full text-center relative shadow-2xl space-y-6"
+      >
+        <div
+          class="w-16 h-16 bg-green-50 rounded-full border border-green-200 flex items-center justify-center mx-auto text-green-600 text-3xl animate-bounce"
+        >
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-serif text-2xl text-mall-emerald font-bold">
+            Order Received Successfully
+          </h3>
+          <p class="text-xs text-brand-slate font-light">
+            Your delivery schedule has been loaded. Check invoice records below.
+          </p>
+        </div>
+        <div
+          class="p-4 bg-mall-lightBg border border-mall-grayBorder rounded-sm text-left font-mono text-[10px] space-y-2"
+        >
+          <div
+            class="flex justify-between border-b border-mall-grayBorder pb-2"
+          >
+            <span class="text-mall-slate">Invoice ID:</span>
+            <span id="rec-id" class="text-mall-emerald font-bold"
+              >#JM-10294</span
+            >
+          </div>
+          <div
+            class="flex justify-between border-b border-mall-grayBorder pb-2"
+          >
+            <span class="text-mall-slate">Customer Name:</span>
+            <span id="rec-customer" class="text-mall-emerald font-bold"
+              >User</span
+            >
+          </div>
+          <div
+            class="flex justify-between border-b border-mall-grayBorder pb-2"
+          >
+            <span class="text-mall-slate">Destination:</span>
+            <span id="rec-address" class="text-mall-emerald font-bold"
+              >Address</span
+            >
+          </div>
+          <div
+            class="flex justify-between border-b border-mall-grayBorder pb-2"
+          >
+            <span class="text-mall-slate">Payment Mode:</span>
+            <span id="rec-payment" class="text-mall-emerald font-bold"
+              >COD</span
+            >
+          </div>
+          <div
+            class="flex justify-between pt-2 text-mall-gold text-xs font-semibold"
+          >
+            <span>Grand Paid Total:</span>
+            <span id="rec-total">Rs. 0</span>
+          </div>
+        </div>
+        <button
+          onclick="closeReceiptModal()"
+          class="w-full py-4 bg-mall-emerald text-white hover:bg-mall-gold font-bold text-xs uppercase tracking-widest rounded-sm"
+        >
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer Editorial -->
+    <footer
+      class="border-t border-mall-grayBorder py-16 px-6 relative z-10 bg-white"
+    >
+      <div
+        class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-12"
+      >
+        <div class="space-y-4">
+          <a
+            href="#"
+            onclick="switchView('shop')"
+            class="flex items-center space-x-2 font-serif font-bold text-xl tracking-wide text-mall-emerald"
+          >
+            <span class="italic text-mall-gold font-light">Jutt</span>
+            <span
+              class="font-sans font-extrabold text-sm tracking-widest text-mall-emerald ml-1 border-l-2 border-mall-gold pl-2"
+              >MALL</span
+            >
+          </a>
+          <p
+            class="text-xs text-brand-slate leading-relaxed font-light font-medium"
+          >
+            The premium lifestyle center delivering global quality apparel,
+            luxury tech, and elite accessory layouts to your doorsteps.
+          </p>
+        </div>
+        <div class="space-y-3 text-xs text-brand-slate font-medium">
+          <h4
+            class="text-[10px] font-bold uppercase tracking-widest text-mall-emerald font-mono"
+          >
+            Customer Care
+          </h4>
+          <ul class="space-y-2">
+            <li>
+              <a href="#" class="hover:text-mall-gold transition-colors"
+                >Help Center & Returns</a
+              >
+            </li>
+            <li>
+              <a href="#" class="hover:text-mall-gold transition-colors"
+                >Delivery Timelines</a
+              >
+            </li>
+            <li>
+              <a href="#" class="hover:text-mall-gold transition-colors"
+                >Order Status Tracking</a
+              >
+            </li>
+          </ul>
+        </div>
+        <div class="space-y-3 text-xs text-brand-slate font-medium">
+          <h4
+            class="text-[10px] font-bold uppercase tracking-widest text-mall-emerald font-mono"
+          >
+            The Brand
+          </h4>
+          <ul class="space-y-2">
+            <li>
+              <a href="#" class="hover:text-mall-gold transition-colors"
+                >Bespoke Curation Legacy</a
+              >
+            </li>
+            <li>
+              <a href="#" class="hover:text-mall-gold transition-colors"
+                >Affiliate Outlets</a
+              >
+            </li>
+            <li>
+              <a href="#" class="hover:text-mall-gold transition-colors"
+                >Operational Careers</a
+              >
+            </li>
+          </ul>
+        </div>
+        <div class="space-y-3">
+          <h4
+            class="text-[10px] font-bold uppercase tracking-widest text-mall-emerald font-mono"
+          >
+            Receive Telemetry
+          </h4>
+          <p class="text-xs text-brand-slate font-light">
+            Sign up to receive catalog updates, early inventory releases, and
+            exclusive codes.
+          </p>
+          <div class="flex">
+            <input
+              type="email"
+              placeholder="clientele@domain.com"
+              class="w-full h-10 px-3 text-xs bg-mall-lightBg border border-mall-grayBorder rounded-l-sm focus:outline-none focus:border-mall-gold"
+            />
+            <button
+              class="bg-mall-emerald text-white px-4 rounded-r-sm font-bold text-xs hover:bg-gold transition-colors"
+            >
+              Join
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        class="max-w-7xl mx-auto border-t border-mall-grayBorder pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-brand-slate gap-4"
+      >
+        <p>
+          &copy; 2026 Jutt Mall Premium retail Group. All operational catalogs
+          reserved.
+        </p>
+        <div class="flex space-x-6 font-medium">
+          <a href="#" class="hover:text-mall-emerald transition-colors"
+            >Privacy Charter</a
+          >
+          <a href="#" class="hover:text-mall-emerald transition-colors"
+            >Carriage Operations</a
+          >
+          <a href="#" class="hover:text-mall-emerald transition-colors"
+            >Terms of Purchase</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Expanded Product Database (12+ Items with correct valid high-resolution image links)
+      let productCatalog = [
+        {
+          id: 1,
+          title: "Premium Heritage Shalwar Kameez",
+          category: "fashion",
+          price: 12500,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1597983073492-bc24159b4c03?auto=format&fit=crop&w=600&q=80",
+          desc: "Unparalleled premium cotton blend weave designed meticulously for cultural styling. Features high-integrity custom threading, tailored classic fits, and signature breathability layers.",
+        },
+        {
+          id: 2,
+          title: "Luxury Rose-Gold Chronograph Watch",
+          category: "accessories",
+          price: 24000,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+          desc: "Equipped with automatic mechanical movement layers, scratch-resistant sapphire glass coverings, and real hand-woven premium leather straps.",
+        },
+        {
+          id: 3,
+          title: "Active Noise-Canceling Headphones",
+          category: "tech",
+          price: 18500,
+          rating: 4,
+          image:
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80",
+          desc: "Features up to 45 hours of sustained active playback time, dynamic driver arrays delivering lossless bass, and medical-grade acoustic memory ear cups.",
+        },
+        {
+          id: 4,
+          title: "Handmade Peshawari Chappal",
+          category: "accessories",
+          price: 8500,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1621600411688-4be93cc685e5?auto=format&fit=crop&w=600&q=80",
+          desc: "Authentically processed double-sole real cowhide leather structures. Tailored by master cultural craftsmen for classic elegance.",
+        },
+        {
+          id: 5,
+          title: "Premium Smart Fitness Tracker",
+          category: "tech",
+          price: 14000,
+          rating: 4,
+          image:
+            "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=600&q=80",
+          desc: "Widescreen AMOLED color display, continuous blood-oxygen monitoring metrics, and waterproof durability classifications.",
+        },
+        {
+          id: 6,
+          title: "Minimalist Full-Grain Leather Wallet",
+          category: "accessories",
+          price: 4500,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80",
+          desc: "Extremely slim visual parameters, RFID signal blocks ensuring asset safety, and premium full-grain leather that ages beautifully.",
+        },
+        {
+          id: 7,
+          title: "Women's Luxury Embroidered Silk Kurti",
+          category: "fashion",
+          price: 15500,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80",
+          desc: "Tailored with pure raw silk layers, incorporating beautiful sequence embroidery. A perfect union of festive luxury and contemporary cut elegance.",
+        },
+        {
+          id: 8,
+          title: "Oud Al-Jutt Premium Fragrance",
+          category: "accessories",
+          price: 11000,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=600&q=80",
+          desc: "A rich, long-lasting aroma with dense top-notes of authentic agarwood, subtle warm musk, and sweet amber hints. Hand-filtered packaging.",
+        },
+        {
+          id: 9,
+          title: "Executive Full-Grain Leather Duffle",
+          category: "accessories",
+          price: 19500,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+          desc: "A spacious travel duffle featuring brass metal configurations, heavy duty zippers, and custom compartments designed for electronic accessories.",
+        },
+        {
+          id: 10,
+          title: "Ergonomic Backlit Mechanical Keyboard",
+          category: "tech",
+          price: 9800,
+          rating: 4,
+          image:
+            "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=600&q=80",
+          desc: "Equipped with tactical tactile switches, complete customizable rgb backlight modes, and durable double-shot keycap moldings.",
+        },
+        {
+          id: 11,
+          title: "Gold-Plated Filigree Jhumkas",
+          category: "accessories",
+          price: 6500,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80",
+          desc: "Premium brass framework plated in 22k luxury gold. Features fine filigree details and hanging pearl micro-beads.",
+        },
+        {
+          id: 12,
+          title: "Handmade Ceramic Calligraphy Vase",
+          category: "homedecor",
+          price: 7200,
+          rating: 5,
+          image:
+            "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=600&q=80",
+          desc: "A beautiful display piece crafted by local pottery masters, featuring classical hand-carved script contours over high-gloss ceramic coatings.",
+        },
+      ];
+
+      // System Session States
+      let shoppingCart = [];
+      let authenticatedUser = null;
+      let activeCategory = "all";
+      let currentView = "shop"; // 'shop' or 'admin'
+
+      // Simulated Session Admin Metrics
+      let sessionTotalSales = 0;
+      let sessionTotalOrders = 0;
+      let recentOrdersList = [];
+
+      // Switching SPA View Mode
+      function switchView(view) {
+        currentView = view;
+        const shopContainer = document.getElementById("shop-view");
+        const adminContainer = document.getElementById("admin-view");
+        const toggleBtn = document.getElementById("view-toggle-btn");
+        const topBar = document.getElementById("top-bar");
+
+        // Header Elements to Hide/Show based on operational context
+        const navSearch = document.getElementById("nav-search-bar");
+        const mobileSearch = document.getElementById("mobile-search-bar");
+        const navCart = document.getElementById("nav-cart-btn");
+
+        if (view === "shop") {
+          shopContainer.classList.remove("hidden");
+          adminContainer.classList.add("hidden");
+          navSearch.classList.remove("lg:hidden");
+          navSearch.classList.add("md:flex");
+          mobileSearch.classList.remove("hidden");
+          navCart.classList.remove("hidden");
+          topBar.classList.remove("hidden");
+
+          toggleBtn.innerHTML = `<i class="fa-solid fa-sliders mr-1.5"></i> Admin Portal`;
+          toggleBtn.className =
+            "text-[11px] font-bold uppercase tracking-wider text-white bg-mall-gold px-4 py-2 hover:bg-mall-emerald hover:text-white transition-all duration-300 rounded-sm";
+          renderProducts(productCatalog);
+        } else {
+          shopContainer.classList.add("hidden");
+          adminContainer.classList.remove("hidden");
+          navSearch.classList.remove("md:flex");
+          navSearch.classList.add("lg:hidden");
+          mobileSearch.classList.add("hidden");
+          navCart.classList.add("hidden");
+          topBar.classList.add("hidden");
+
+          toggleBtn.innerHTML = `<i class="fa-solid fa-store mr-1.5"></i> Customer Shop`;
+          toggleBtn.className =
+            "text-[11px] font-bold uppercase tracking-wider text-white bg-mall-emerald px-4 py-2 hover:bg-mall-gold hover:text-white transition-all duration-300 rounded-sm";
+          renderAdminInventory();
+          renderAdminStats();
+        }
+      }
+
+      function toggleAdminView() {
+        if (currentView === "shop") {
+          switchView("admin");
+        } else {
+          switchView("shop");
+        }
+      }
+
+      // Render Catalog Grid (Customer View)
+      function renderProducts(products) {
+        const grid = document.getElementById("product-grid");
+        grid.innerHTML = "";
+
+        if (products.length === 0) {
+          grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center space-y-3 opacity-60">
+                        <i class="fa-solid fa-face-frown text-3xl text-mall-emerald"></i>
+                        <p class="text-xs font-semibold">No products found matching active parameters.</p>
+                    </div>
+                `;
+          return;
+        }
+
+        products.forEach((p) => {
+          const stars = Array(5)
+            .fill("")
+            .map(
+              (_, idx) =>
+                `<i class="fa-solid fa-star text-[10px] ${idx < p.rating ? "text-mall-gold" : "text-slate-200"}"></i>`,
+            )
+            .join("");
+
+          grid.innerHTML += `
+                    <div class="bg-white border border-mall-grayBorder rounded-md overflow-hidden group hover:border-mall-emerald transition-all duration-300 flex flex-col justify-between h-full">
+                        <div class="relative aspect-square overflow-hidden bg-mall-lightBg">
+                            <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-mall-charcoal/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button onclick="toggleQuickView(${p.id})" class="px-4 py-2 bg-white text-mall-emerald font-bold text-[10px] tracking-widest uppercase hover:bg-mall-emerald hover:text-white transition-colors">
+                                    Quick View
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                            <div class="space-y-1">
+                                <span class="text-[9px] uppercase font-mono tracking-widest text-mall-gold block">${p.category}</span>
+                                <h3 class="font-serif text-sm font-semibold text-mall-emerald line-clamp-2">${p.title}</h3>
+                                <div class="flex items-center space-x-1">${stars}</div>
+                            </div>
+                            <div class="flex items-center justify-between border-t border-mall-grayBorder pt-3 mt-auto">
+                                <span class="text-sm font-extrabold text-mall-emerald">Rs. ${p.price.toLocaleString()}</span>
+                                <button onclick="addToBag(${p.id})" class="text-[10px] uppercase font-bold tracking-widest text-mall-gold hover:text-mall-emerald transition-colors">
+                                    + Add To Bag
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        });
+      }
+
+      // Live Filters
+      function filterCatalog() {
+        const searchQuery = (
+          document.getElementById("global-search").value ||
+          document.getElementById("mobile-search").value ||
+          ""
+        ).toLowerCase();
+        let filtered = productCatalog;
+
+        if (activeCategory !== "all") {
+          filtered = filtered.filter((p) => p.category === activeCategory);
+        }
+
+        if (searchQuery.trim() !== "") {
+          filtered = filtered.filter(
+            (p) =>
+              p.title.toLowerCase().includes(searchQuery) ||
+              p.desc.toLowerCase().includes(searchQuery),
+          );
+        }
+
+        renderProducts(filtered);
+      }
+
+      function filterCategory(cat) {
+        activeCategory = cat;
+        document.querySelectorAll(".category-btn").forEach((btn) => {
+          btn.className =
+            "category-btn px-4 py-2.5 rounded-sm border border-mall-grayBorder text-mall-emerald hover:border-mall-emerald transition-colors";
+        });
+        document.getElementById(`cat-${cat}`).className =
+          "category-btn px-4 py-2.5 rounded-sm border border-transparent bg-mall-emerald text-white transition-colors";
+        filterCatalog();
+      }
+
+      // Shopping Cart Drawer Controls
+      function toggleCartDrawer(open) {
+        const drawer = document.getElementById("cart-drawer");
+        const backdrop = document.getElementById("cart-drawer-backdrop");
+
+        if (open) {
+          drawer.classList.remove("translate-x-full");
+          backdrop.classList.remove("hidden", "opacity-0");
+          backdrop.classList.add("opacity-100", "pointer-events-auto");
+        } else {
+          drawer.classList.add("translate-x-full");
+          backdrop.classList.remove("opacity-100", "pointer-events-auto");
+          backdrop.classList.add("opacity-0");
+          setTimeout(() => backdrop.classList.add("hidden"), 300);
+        }
+      }
+
+      function addToBag(productId) {
+        const product = productCatalog.find((p) => p.id === productId);
+        if (!product) return;
+
+        const existingItem = shoppingCart.find((item) => item.id === productId);
+        if (existingItem) {
+          existingItem.quantity += 1;
+        } else {
+          shoppingCart.push({ ...product, quantity: 1 });
+        }
+
+        updateCartUI();
+        toggleCartDrawer(true);
+      }
+
+      function updateCartQuantity(productId, modifier) {
+        const item = shoppingCart.find((i) => i.id === productId);
+        if (!item) return;
+
+        item.quantity += modifier;
+        if (item.quantity <= 0) {
+          shoppingCart = shoppingCart.filter((i) => i.id !== productId);
+        }
+        updateCartUI();
+      }
+
+      function updateCartUI() {
+        const cartList = document.getElementById("cart-items-list");
+        const cartBadge = document.getElementById("cart-badge");
+        const cartCountLabel = document.getElementById("cart-count");
+        const subtotalLabel = document.getElementById("cart-subtotal");
+
+        cartList.innerHTML = "";
+        let totalCount = 0;
+        let subtotal = 0;
+
+        if (shoppingCart.length === 0) {
+          cartList.innerHTML = `
+                    <div class="flex flex-col items-center justify-center text-center h-48 space-y-3 opacity-60">
+                        <i class="fa-solid fa-basket-shopping text-3xl text-mall-emerald"></i>
+                        <p class="text-xs font-medium">Your shopping cart is currently empty.</p>
+                    </div>
+                `;
+          cartBadge.classList.add("scale-0");
+          cartCountLabel.innerText = "0";
+          subtotalLabel.innerText = "Rs. 0";
+          return;
+        }
+
+        shoppingCart.forEach((item) => {
+          totalCount += item.quantity;
+          subtotal += item.price * item.quantity;
+
+          cartList.innerHTML += `
+                    <div class="flex items-center space-x-4 border-b border-mall-grayBorder pb-3">
+                        <div class="w-16 h-16 bg-mall-lightBg rounded overflow-hidden flex-shrink-0 border border-mall-grayBorder">
+                            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <h4 class="text-xs font-semibold text-mall-emerald line-clamp-1">${item.title}</h4>
+                            <p class="text-[11px] font-bold text-mall-gold font-mono">Rs. ${item.price.toLocaleString()}</p>
+                            <div class="flex items-center space-x-2 pt-1">
+                                <button onclick="updateCartQuantity(${item.id}, -1)" class="w-5 h-5 bg-mall-lightBg border border-mall-grayBorder rounded flex items-center justify-center hover:bg-mall-emerald hover:text-white text-[10px]">-</button>
+                                <span class="text-xs font-mono font-bold">${item.quantity}</span>
+                                <button onclick="updateCartQuantity(${item.id}, 1)" class="w-5 h-5 bg-mall-lightBg border border-mall-grayBorder rounded flex items-center justify-center hover:bg-mall-emerald hover:text-white text-[10px]">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        });
+
+        cartBadge.innerText = totalCount;
+        cartBadge.classList.remove("scale-0");
+        cartCountLabel.innerText = totalCount;
+        subtotalLabel.innerText = "Rs. " + subtotal.toLocaleString();
+      }
+
+      // Checkout Portal Logic
+      function toggleCheckoutModal(open) {
+        const modal = document.getElementById("checkout-modal");
+        if (open) {
+          modal.classList.remove("hidden");
+          populateCheckoutSummary();
+        } else {
+          modal.classList.add("hidden");
+        }
+      }
+
+      function initiateCheckout() {
+        if (shoppingCart.length === 0) {
+          alert("Please add products to your bag before checking out.");
+          return;
+        }
+        toggleCartDrawer(false);
+        toggleCheckoutModal(true);
+      }
+
+      function populateCheckoutSummary() {
+        const list = document.getElementById("checkout-items-list");
+        list.innerHTML = "";
+        let subtotal = 0;
+
+        shoppingCart.forEach((item) => {
+          subtotal += item.price * item.quantity;
+          list.innerHTML += `
+                    <div class="flex items-center justify-between text-xs py-2">
+                        <div class="text-left space-y-0.5">
+                            <p class="font-bold text-mall-emerald line-clamp-1">${item.title}</p>
+                            <p class="text-[10px] text-mall-slate">Qty: ${item.quantity} x Rs. ${item.price.toLocaleString()}</p>
+                        </div>
+                        <span class="font-bold">Rs. ${(item.price * item.quantity).toLocaleString()}</span>
+                    </div>
+                `;
+        });
+
+        const shippingCost = subtotal > 10000 ? 0 : 250;
+        const grandTotal = subtotal + shippingCost;
+
+        document.getElementById("chk-subtotal-val").innerText =
+          "Rs. " + subtotal.toLocaleString();
+        document.getElementById("chk-delivery-val").innerText =
+          shippingCost === 0 ? "FREE" : "Rs. " + shippingCost.toLocaleString();
+        document.getElementById("chk-total-val").innerText =
+          "Rs. " + grandTotal.toLocaleString();
+      }
+
+      function goToPaymentStep() {
+        const fname = document.getElementById("chk-fname").value;
+        const lname = document.getElementById("chk-lname").value;
+        const address = document.getElementById("chk-address").value;
+        const city = document.getElementById("chk-city").value;
+        const zip = document.getElementById("chk-zip").value;
+        const phone = document.getElementById("chk-phone").value;
+
+        if (!fname || !lname || !address || !city || !zip || !phone) {
+          alert(
+            "Please fill in all requested fields to finalize your address configuration.",
+          );
+          return;
+        }
+
+        document.getElementById("checkout-step-1").classList.add("hidden");
+        document.getElementById("checkout-step-2").classList.remove("hidden");
+        document.getElementById("step-lbl-1").className = "pb-1";
+        document.getElementById("step-lbl-2").className =
+          "text-mall-gold border-b-2 border-mall-gold pb-1";
+      }
+
+      function backToShippingStep() {
+        document.getElementById("checkout-step-2").classList.add("hidden");
+        document.getElementById("checkout-step-1").classList.remove("hidden");
+        document.getElementById("step-lbl-2").className = "pb-1";
+        document.getElementById("step-lbl-1").className =
+          "text-mall-gold border-b-2 border-mall-gold pb-1";
+      }
+
+      function processFinalCheckout() {
+        const paymentMode = document.querySelector(
+          'input[name="payment-method"]:checked',
+        ).value;
+        const formattedMode =
+          paymentMode === "cod" ? "Cash on Delivery" : "Card Payment Gateway";
+
+        const customerName =
+          document.getElementById("chk-fname").value +
+          " " +
+          document.getElementById("chk-lname").value;
+        const address =
+          document.getElementById("chk-address").value +
+          ", " +
+          document.getElementById("chk-city").value;
+        const grandTotal = document.getElementById("chk-total-val").innerText;
+
+        const invoiceId = "#JM-" + Math.floor(10000 + Math.random() * 90000);
+
+        // Populating successful receipt card values
+        document.getElementById("rec-id").innerText = invoiceId;
+        document.getElementById("rec-customer").innerText = customerName;
+        document.getElementById("rec-address").innerText = address;
+        document.getElementById("rec-payment").innerText = formattedMode;
+        document.getElementById("rec-total").innerText = grandTotal;
+
+        // Log parameters directly into dynamic Admin Panel registry lists
+        const computedPriceNumeric = parseInt(
+          grandTotal.replace(/[^0-9]/g, ""),
+        );
+        sessionTotalSales += computedPriceNumeric;
+        sessionTotalOrders += 1;
+
+        recentOrdersList.push({
+          invoice: invoiceId,
+          customer: customerName,
+          address: address,
+          payment: formattedMode,
+          total: grandTotal,
+        });
+
+        // Re-render admin trackers
+        renderAdminStats();
+        renderAdminOrders();
+
+        // Reset and wipe active shopping cart values
+        shoppingCart = [];
+        updateCartUI();
+        toggleCheckoutModal(false);
+
+        document.getElementById("receipt-modal").classList.remove("hidden");
+      }
+
+      function closeReceiptModal() {
+        document.getElementById("receipt-modal").classList.add("hidden");
+        document.getElementById("add-product-form").reset();
+        backToShippingStep();
+      }
+
+      // Authentication Methods
+      function toggleAuthModal(tab) {
+        const modal = document.getElementById("auth-modal");
+        if (tab) {
+          modal.classList.remove("hidden");
+          switchAuthTab(tab);
+        } else {
+          modal.classList.add("hidden");
+        }
+      }
+
+      function switchAuthTab(tab) {
+        const loginForm = document.getElementById("auth-login-form");
+        const signupForm = document.getElementById("auth-signup-form");
+        const tabLoginBtn = document.getElementById("auth-tab-login");
+        const tabSignupBtn = document.getElementById("auth-tab-signup");
+
+        if (tab === "login") {
+          loginForm.classList.remove("hidden");
+          signupForm.classList.add("hidden");
+          tabLoginBtn.className =
+            "w-1/2 pb-3 border-b-2 border-mall-gold text-mall-emerald font-bold";
+          tabSignupBtn.className =
+            "w-1/2 pb-3 border-b-2 border-transparent text-mall-slate font-bold";
+        } else {
+          loginForm.classList.add("hidden");
+          signupForm.classList.remove("hidden");
+          tabLoginBtn.className =
+            "w-1/2 pb-3 border-b-2 border-transparent text-mall-slate font-bold";
+          tabSignupBtn.className =
+            "w-1/2 pb-3 border-b-2 border-mall-gold text-mall-emerald font-bold";
+        }
+      }
+
+      function handleAuthSubmit(event, type) {
+        event.preventDefault();
+        if (type === "login") {
+          const email = document.getElementById("login-email").value;
+          authenticatedUser = { name: email.split("@")[0], email: email };
+        } else {
+          const name = document.getElementById("signup-name").value;
+          const email = document.getElementById("signup-email").value;
+          authenticatedUser = { name: name, email: email };
+        }
+
+        const container = document.getElementById("auth-nav-container");
+        container.innerHTML = `
+                <div class="flex items-center space-x-2 text-xs font-semibold text-mall-emerald font-mono">
+                    <i class="fa-solid fa-circle-user text-base"></i>
+                    <span>Hi, ${authenticatedUser.name.toUpperCase()}</span>
+                </div>
+            `;
+        document.getElementById("auth-login-form").reset();
+        document.getElementById("auth-signup-form").reset();
+        toggleAuthModal(null);
+      }
+
+      // Quick View dialog actions
+      function toggleQuickView(productId) {
+        const modal = document.getElementById("quickview-modal");
+        if (productId) {
+          const p = productCatalog.find((prod) => prod.id === productId);
+          if (!p) return;
+
+          document.getElementById("qv-img").src = p.image;
+          document.getElementById("qv-cat").innerText = p.category;
+          document.getElementById("qv-title").innerText = p.title;
+          document.getElementById("qv-price").innerText =
+            "Rs. " + p.price.toLocaleString();
+          document.getElementById("qv-desc").innerText = p.desc;
+
+          document.getElementById("qv-add-btn").onclick = () => {
+            addToBag(p.id);
+            toggleQuickView(null);
+          };
+          modal.classList.remove("hidden");
+        } else {
+          modal.classList.add("hidden");
+        }
+      }
+
+      // ADMIN PANEL LOGICAL METHODS
+      function renderAdminStats() {
+        document.getElementById("admin-total-sales").innerText =
+          "Rs. " + sessionTotalSales.toLocaleString();
+        document.getElementById("admin-total-orders").innerText =
+          sessionTotalOrders;
+        document.getElementById("admin-total-inventory").innerText =
+          productCatalog.length + " Items";
+      }
+
+      function renderAdminInventory() {
+        const inventoryTable = document.getElementById("admin-inventory-table");
+        inventoryTable.innerHTML = "";
+
+        productCatalog.forEach((p) => {
+          inventoryTable.innerHTML += `
+                    <tr class="border-b border-mall-grayBorder">
+                        <td class="py-4 font-bold text-mall-emerald">${p.title}</td>
+                        <td class="py-4 uppercase tracking-widest font-mono text-[10px] text-mall-gold">${p.category}</td>
+                        <td class="py-4 font-mono font-bold">Rs. ${p.price.toLocaleString()}</td>
+                        <td class="py-4 text-right">
+                            <button onclick="adminDeleteProduct(${p.id})" class="text-red-500 hover:text-red-700 font-bold uppercase text-[10px] tracking-widest transition-colors">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+        });
+      }
+
+      function renderAdminOrders() {
+        const orderTable = document.getElementById("admin-orders-table");
+
+        if (recentOrdersList.length === 0) {
+          orderTable.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-slate-400">No session bookings made yet. Completed checkout sequences will append telemetry.</td>
+                    </tr>
+                `;
+          return;
+        }
+
+        orderTable.innerHTML = "";
+        recentOrdersList.forEach((order) => {
+          orderTable.innerHTML += `
+                    <tr class="border-b border-mall-grayBorder">
+                        <td class="py-4 text-mall-gold font-bold">${order.invoice}</td>
+                        <td class="py-4 font-sans font-bold text-mall-emerald">${order.customer}</td>
+                        <td class="py-4 font-sans text-brand-slate max-w-xs truncate">${order.address}</td>
+                        <td class="py-4 text-brand-slate">${order.payment}</td>
+                        <td class="py-4 text-right font-bold text-mall-emerald">${order.total}</td>
+                    </tr>
+                `;
+        });
+      }
+
+      function adminDeleteProduct(id) {
+        if (
+          confirm(
+            "Verify complete removal of product code parameters from active inventory registries?",
+          )
+        ) {
+          productCatalog = productCatalog.filter((p) => p.id !== id);
+          renderAdminInventory();
+          renderAdminStats();
+          filterCatalog(); // update customer shop list instantly
+        }
+      }
+
+      function adminAddProduct(event) {
+        event.preventDefault();
+
+        const title = document.getElementById("add-title").value;
+        const category = document.getElementById("add-category").value;
+        const price = parseInt(document.getElementById("add-price").value);
+        const image = document.getElementById("add-image").value;
+        const rating = parseInt(document.getElementById("add-rating").value);
+        const desc = document.getElementById("add-desc").value;
+
+        const nextId =
+          productCatalog.length > 0
+            ? Math.max(...productCatalog.map((p) => p.id)) + 1
+            : 1;
+
+        const newProductObj = {
+          id: nextId,
+          title: title,
+          category: category,
+          price: price,
+          rating: rating,
+          image: image,
+          desc: desc,
+        };
+
+        // Push object directly into core registry array
+        productCatalog.push(newProductObj);
+        document.getElementById("add-product-form").reset();
+
+        // Refresh dashboards instantly
+        renderAdminInventory();
+        renderAdminStats();
+        filterCatalog();
+
+        alert(
+          "New inventory airframe parameters appended successfully into active catalogues.",
+        );
+      }
+
+      // Initialize setup on complete layout loading
+      window.onload = () => {
+        renderProducts(productCatalog);
+        renderAdminStats();
+        renderAdminInventory();
+        renderAdminOrders();
+      };
+    </script>
+  </body>
+</html>
